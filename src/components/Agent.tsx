@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Spinner from "@/components/Spinner";
+import Callout from "@/components/Callout";
 
 type AgentEvent =
   | { type: "user"; text: string }
@@ -68,25 +70,38 @@ export default function Agent() {
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col p-6">
-      <header className="mb-6">
-        <h1 className="text-xl font-semibold text-gray-900">AI Research Agent</h1>
-        <p className="text-sm text-gray-500">
+      <header className="mb-4">
+        <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
+          AI Research Agent
+        </h1>
+        <p className="text-sm text-gray-600 dark:text-gray-400">
           Give it a task. Watch it plan, call tools (Wikipedia search + a
           persistent workspace), and report back.
         </p>
       </header>
 
+      <Callout icon="🤖" className="mb-6">
+        <p className="font-medium">How it works</p>
+        <p>
+          The agent decides which tools to use, then streams each step live:{" "}
+          <span className="font-medium">→ tool call</span>,{" "}
+          <span className="font-medium">← result</span>, and a final answer.
+          Notes are saved to a real database, so &quot;list my workspace&quot;
+          works across runs. Pick an example or write your own task.
+        </p>
+      </Callout>
+
       <div className="flex-1 space-y-3 overflow-y-auto">
         {events.length === 0 && (
           <div className="space-y-2">
-            <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
+            <p className="text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">
               Try
             </p>
             {EXAMPLES.map((ex) => (
               <button
                 key={ex}
                 onClick={() => run(ex)}
-                className="block w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-left text-sm text-gray-700 hover:border-gray-400"
+                className="block w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-left text-sm text-gray-700 transition-colors hover:border-gray-400 hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 dark:hover:border-gray-600 dark:hover:bg-gray-800"
               >
                 {ex}
               </button>
@@ -98,7 +113,10 @@ export default function Agent() {
           <EventRow key={i} ev={ev} />
         ))}
         {running && (
-          <p className="text-sm text-gray-400">● agent working…</p>
+          <p className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
+            <Spinner />
+            agent working…
+          </p>
         )}
         <div ref={endRef} />
       </div>
@@ -114,13 +132,14 @@ export default function Agent() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Give the agent a task…"
-          className="flex-1 rounded-full border border-gray-300 px-4 py-2 text-sm focus:border-gray-900 focus:outline-none"
+          className="flex-1 rounded-full border border-gray-300 bg-white px-4 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-gray-900 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 dark:focus:border-gray-100"
         />
         <button
           type="submit"
           disabled={running || !input.trim()}
-          className="rounded-full bg-gray-900 px-5 py-2 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-full bg-gray-900 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800 disabled:opacity-50 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-gray-200"
         >
+          {running && <Spinner />}
           Run
         </button>
       </form>
@@ -133,40 +152,42 @@ function EventRow({ ev }: { ev: AgentEvent }) {
     case "user":
       return (
         <div className="text-right">
-          <span className="inline-block rounded-2xl bg-gray-900 px-4 py-2 text-sm text-white">
+          <span className="inline-block rounded-2xl bg-gray-900 px-4 py-2 text-sm text-white dark:bg-gray-100 dark:text-gray-900">
             {ev.text}
           </span>
         </div>
       );
     case "tool_call":
       return (
-        <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm">
-          <span className="font-medium text-blue-800">→ {ev.name}</span>
-          <pre className="mt-1 overflow-x-auto whitespace-pre-wrap text-xs text-blue-700">
+        <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm dark:border-blue-900/50 dark:bg-blue-950/40">
+          <span className="font-medium text-blue-800 dark:text-blue-300">
+            → {ev.name}
+          </span>
+          <pre className="mt-1 overflow-x-auto whitespace-pre-wrap text-xs text-blue-700 dark:text-blue-200">
             {JSON.stringify(ev.args)}
           </pre>
         </div>
       );
     case "observation":
       return (
-        <details className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm">
-          <summary className="cursor-pointer text-gray-600">
+        <details className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:border-gray-800 dark:bg-gray-900">
+          <summary className="cursor-pointer text-gray-600 dark:text-gray-300">
             ← {ev.name} result
           </summary>
-          <pre className="mt-1 overflow-x-auto whitespace-pre-wrap text-xs text-gray-600">
+          <pre className="mt-1 overflow-x-auto whitespace-pre-wrap text-xs text-gray-600 dark:text-gray-400">
             {JSON.stringify(ev.result, null, 2)}
           </pre>
         </details>
       );
     case "final":
       return (
-        <div className="rounded-2xl bg-green-50 px-4 py-3 text-sm whitespace-pre-wrap text-green-900">
+        <div className="rounded-2xl bg-green-50 px-4 py-3 text-sm whitespace-pre-wrap text-green-900 dark:bg-green-950/40 dark:text-green-200">
           {ev.text}
         </div>
       );
     case "error":
       return (
-        <div className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+        <div className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300">
           ⚠️ {ev.message}
         </div>
       );
