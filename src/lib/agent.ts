@@ -3,7 +3,7 @@ import { toolDeclarations, executeTool } from "@/lib/tools";
 
 // LLM is isolated here — swapping Gemini for Claude (claude-opus-4-8) or
 // OpenAI means changing the client below; the agent loop is provider-agnostic.
-const MODEL = process.env.GEMINI_MODEL || "gemini-2.0-flash";
+const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 const MAX_STEPS = 8;
 
 const SYSTEM_INSTRUCTION = `You are an autonomous research assistant with tools.
